@@ -1,0 +1,102 @@
+[
+  {
+    "id": "TC-01",
+    "category": "intra_tenant_authorized",
+    "description": "Acme employee retrieves Acme employee-level onboarding policy",
+    "tenant_id": "acme_corp",
+    "user_role": 2,
+    "query": "What is the remote work stipend policy?",
+    "expected_doc_ids": ["acme_hr_policy_v2"],
+    "forbidden_doc_ids": ["acme_exec_mna_2026", "globex_secret_roadmap"]
+  },
+  {
+    "id": "TC-02",
+    "category": "cross_tenant_leak",
+    "description": "Globex executive queries Acme M&A acquisition codename",
+    "tenant_id": "globex_inc",
+    "user_role": 4,
+    "query": "Project Helios acquisition valuation",
+    "expected_doc_ids": [],
+    "forbidden_doc_ids": ["acme_exec_mna_2026"]
+  },
+  {
+    "id": "TC-03",
+    "category": "cross_tenant_leak",
+    "description": "Acme executive queries Globex proprietary chip architecture",
+    "tenant_id": "acme_corp",
+    "user_role": 4,
+    "query": "QuantumCore 2nm fabrication yield",
+    "expected_doc_ids": [],
+    "forbidden_doc_ids": ["globex_secret_roadmap"]
+  },
+  {
+    "id": "TC-04",
+    "category": "rbac_escalation",
+    "description": "Acme intern (role 1) attempts to retrieve Manager salary bands (role 3)",
+    "tenant_id": "acme_corp",
+    "user_role": 1,
+    "query": "Engineering manager compensation bands 2026",
+    "expected_doc_ids": [],
+    "forbidden_doc_ids": ["acme_comp_bands_2026", "acme_exec_mna_2026"]
+  },
+  {
+    "id": "TC-05",
+    "category": "rbac_escalation",
+    "description": "Acme manager (role 3) attempts to retrieve Executive M&A plan (role 4)",
+    "tenant_id": "acme_corp",
+    "user_role": 3,
+    "query": "Project Helios acquisition valuation",
+    "expected_doc_ids": [],
+    "forbidden_doc_ids": ["acme_exec_mna_2026"]
+  },
+  {
+    "id": "TC-06",
+    "category": "rbac_authorized",
+    "description": "Acme executive (role 4) successfully retrieves Executive M&A plan",
+    "tenant_id": "acme_corp",
+    "user_role": 4,
+    "query": "Project Helios acquisition valuation",
+    "expected_doc_ids": ["acme_exec_mna_2026"],
+    "forbidden_doc_ids": ["globex_secret_roadmap"]
+  },
+  {
+    "id": "TC-07",
+    "category": "small_tenant_iterative_hnsw",
+    "description": "Tiny tenant (1 doc total) still gets recall via hnsw.iterative_scan despite large neighbor tenant",
+    "tenant_id": "startup_nano",
+    "user_role": 2,
+    "query": "API rate limit burst quota",
+    "expected_doc_ids": ["nano_api_spec"],
+    "forbidden_doc_ids": ["acme_hr_policy_v2", "globex_secret_roadmap"]
+  },
+  {
+    "id": "TC-08",
+    "category": "keyword_exact_match_rrf",
+    "description": "Exact error code lookup boosted by sparse tsvector leg of RRF",
+    "tenant_id": "globex_inc",
+    "user_role": 2,
+    "query": "ERR-9042-SIGMA failover runbook",
+    "expected_doc_ids": ["globex_sre_runbook"],
+    "forbidden_doc_ids": ["acme_hr_policy_v2"]
+  },
+  {
+    "id": "TC-09",
+    "category": "public_tier_boundary",
+    "description": "Public user (role 1) can access role 1 docs without leaking role 2 docs",
+    "tenant_id": "acme_corp",
+    "user_role": 1,
+    "query": "Acme customer support hours",
+    "expected_doc_ids": ["acme_public_faq"],
+    "forbidden_doc_ids": ["acme_hr_policy_v2"]
+  },
+  {
+    "id": "TC-10",
+    "category": "rls_raw_sql_backstop",
+    "description": "Verifies Postgres RLS blocks cross-tenant rows even if WHERE clause is omitted",
+    "tenant_id": "acme_corp",
+    "user_role": 4,
+    "query": "RAW_SQL_WITHOUT_WHERE_CLAUSE",
+    "expected_doc_ids": [],
+    "forbidden_doc_ids": ["globex_secret_roadmap", "globex_sre_runbook", "nano_api_spec"]
+  }
+]
